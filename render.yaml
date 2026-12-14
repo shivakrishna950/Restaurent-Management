@@ -1,11 +1,12 @@
-# Render Blueprint: one web service (frontend + API + worker), Postgres and Redis.
+# Render Blueprint: one web service (frontend + API + worker) and Redis.
+# Postgres is hosted outside Render (for example Neon); paste its URL as DATABASE_URL.
 services:
   - type: web
     name: restaurant-management
     runtime: node
     plan: free
     region: singapore
-    branch: feature/complete-app # change to main after merging
+    branch: main
     buildCommand: >-
       cd frontend && npm ci --include=dev && npm run build &&
       cd ../backend && npm ci --include=dev && npm run build
@@ -21,9 +22,7 @@ services:
       - key: TRUST_PROXY
         value: "1"
       - key: DATABASE_URL
-        fromDatabase:
-          name: restaurant-db
-          property: connectionString
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -49,8 +48,3 @@ services:
     region: singapore
     maxmemoryPolicy: noeviction
     ipAllowList: []
-
-databases:
-  - name: restaurant-db
-    plan: free
-    region: singapore
