@@ -1,3 +1,4 @@
+import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { rupees } from "../lib/api";
 import type { Menu } from "../lib/types";
@@ -41,9 +42,9 @@ export function ItemPicker({
     <div className="flex flex-col gap-3">
       {groups.map((group) => (
         <div key={group.name}>
-          <h4 className="text-sm font-semibold text-stone-500">{group.name}</h4>
+          <h4 className="title-4 mb-2 text-stone-500">{group.name}</h4>
           {group.items.map((item) => (
-            <div key={item.id} className="border-b border-stone-100 py-1.5">
+            <div key={item.id} className="row mb-2">
               <div className="flex items-center gap-2">
                 <span className={`flex-1 ${item.available ? "" : "text-stone-400 line-through"}`}>
                   {item.name}
@@ -55,7 +56,7 @@ export function ItemPicker({
                   disabled={!cart[item.id]?.quantity}
                   onClick={() => change(item.id, -1)}
                 >
-                  −
+                  <MinusIcon aria-hidden />
                 </button>
                 <span className="w-6 text-center text-sm">{cart[item.id]?.quantity ?? 0}</span>
                 <button
@@ -64,12 +65,12 @@ export function ItemPicker({
                   disabled={!item.available}
                   onClick={() => change(item.id, 1)}
                 >
-                  +
+                  <PlusIcon aria-hidden />
                 </button>
               </div>
               {!!cart[item.id]?.quantity && (
                 <input
-                  className="input mt-1"
+                  className="input mt-2"
                   placeholder="Note for the chef (optional)"
                   maxLength={200}
                   value={cart[item.id]!.note}

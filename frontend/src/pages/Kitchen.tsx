@@ -21,25 +21,25 @@ export function Kitchen({ restaurantId }: { restaurantId: number }) {
 
   return (
     <>
-      {!online && <p className="mb-3 text-sm text-red-700">Reconnecting to live updates…</p>}
+      {!online && <p className="body-6 mb-3 text-red-700">Reconnecting to live updates…</p>}
       <div className="grid gap-4 md:grid-cols-3">
         {columns.map((column) => {
           const list = tickets.filter((t) => t.item.status === column.status);
           return (
             <section key={column.status}>
-              <h2 className="mb-2 font-semibold">
+              <h2 className="title-2 mb-2">
                 {column.title} ({list.length})
               </h2>
               <div className="flex flex-col gap-2">
                 {list.map(({ order, item }) => (
                   <article key={item.id} className="card">
-                    <p className="text-xs text-stone-500">
+                    <p className="caption-4 text-stone-500">
                       Table {order.tableNumber} · order #{order.id}
                     </p>
-                    <p className="font-medium">
+                    <p className="title-3">
                       {item.quantity} × {item.name}
                     </p>
-                    {item.note && <p className="text-sm text-amber-800">Note: {item.note}</p>}
+                    {item.note && <p className="body-6 text-amber-800">Note: {item.note}</p>}
                     {column.action && (
                       <button
                         className="btn mt-2 w-full"
@@ -58,7 +58,7 @@ export function Kitchen({ restaurantId }: { restaurantId: number }) {
                     )}
                   </article>
                 ))}
-                {orders && !list.length && <p className="text-sm text-stone-400">Nothing here</p>}
+                {orders && !list.length && <p className="body-6 text-stone-500">Nothing here</p>}
               </div>
             </section>
           );

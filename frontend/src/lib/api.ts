@@ -21,7 +21,7 @@ async function send(path: string, method: string, body?: unknown) {
   // An expired or revoked session sends the user back to the login screen.
   if (res.status === 401 && token && path !== "/auth/login") {
     tokenStore.clear();
-    location.assign("/");
+    location.assign("/login");
   }
   const data = await res.json().catch(() => null);
   throw new Error(data?.message ?? "Could not reach the server");

@@ -40,7 +40,7 @@ export function MenuManager({ restaurantId }: { restaurantId: number }) {
     }
   };
 
-  if (!menu) return <p>Loading…</p>;
+  if (!menu) return <div className="skeleton h-48" role="status" aria-label="Loading menu" />;
   const categoryName = (id: number | null) => menu.categories.find((c) => c.id === id)?.name ?? "Other";
 
   return (
@@ -48,7 +48,7 @@ export function MenuManager({ restaurantId }: { restaurantId: number }) {
       <div className="flex flex-col gap-4">
         {/* key resets the fields when switching which item is edited */}
         <form key={editing?.id ?? "new"} onSubmit={saveItem} className="card flex flex-col gap-2">
-          <h2 className="font-semibold">{editing ? `Edit ${editing.name}` : "Add a menu item"}</h2>
+          <h2 className="title-2">{editing ? `Edit ${editing.name}` : "Add a menu item"}</h2>
           <input
             className="input"
             name="name"
@@ -93,7 +93,7 @@ export function MenuManager({ restaurantId }: { restaurantId: number }) {
         </form>
 
         <div className="card flex flex-col gap-2">
-          <h2 className="font-semibold">Categories</h2>
+          <h2 className="title-2">Categories</h2>
           {menu.categories.map((c) => (
             <div key={c.id} className="flex items-center justify-between">
               <span>{c.name}</span>
@@ -118,19 +118,19 @@ export function MenuManager({ restaurantId }: { restaurantId: number }) {
         </div>
       </div>
 
-      <div className="card">
+      <div className="card flex flex-col gap-2">
         {!menu.items.length && <p className="text-stone-500">No items yet.</p>}
         {menu.items.map((item) => (
-          <div key={item.id} className="flex flex-wrap items-center gap-2 border-b border-stone-100 py-2">
+          <div key={item.id} className="row flex flex-wrap items-center gap-2">
             <div className="flex-1">
-              <p className="font-medium">{item.name}</p>
-              <p className="text-xs text-stone-500">
+              <p className="title-3">{item.name}</p>
+              <p className="caption-4 text-stone-500">
                 {categoryName(item.categoryId)}
                 {item.description && ` · ${item.description}`}
               </p>
             </div>
             <span>{rupees(item.price)}</span>
-            <label className="flex items-center gap-1 text-sm">
+            <label className="flex items-center body-6 gap-2">
               <input
                 type="checkbox"
                 checked={item.available}

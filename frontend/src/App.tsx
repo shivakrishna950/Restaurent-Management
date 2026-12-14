@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { Logo } from "./components/Logo";
 import { Toaster, notify } from "./components/Toaster";
 import { api, tokenStore } from "./lib/api";
 import type { Restaurant, User } from "./lib/types";
+import { Landing } from "./pages/Landing";
+import { Legal } from "./pages/Legal";
 import { Kitchen } from "./pages/Kitchen";
 import { Login } from "./pages/Login";
 import { MenuManager } from "./pages/MenuManager";
+import { NotFound } from "./pages/NotFound";
 import { Orders } from "./pages/Orders";
 import { RestaurantForm } from "./pages/RestaurantForm";
 import { StaffManager } from "./pages/StaffManager";
@@ -24,17 +28,46 @@ export function App() {
 
   return (
     <BrowserRouter>
-      {checking ? (
-        <p className="p-6">Loading…</p>
-      ) : user ? (
-        <Workspace user={user} />
-      ) : (
-        <Login onLogin={setUser} />
-      )}
+      <Routes>
+        <Route path="/privacy" element={<Legal type="privacy" />} />
+        <Route path="/terms" element={<Legal type="terms" />} />
+        <Route
+          path="*"
+          element={checking ? <Loading /> : user ? <Workspace user={user} /> : <Visitor onLogin={setUser} />}
+        />
+      </Routes>
       <Toaster />
     </BrowserRouter>
   );
 }
+
+function Loading() {
+  return (
+    <div className="mx-auto grid max-w-6xl gap-4 p-4 md:grid-cols-3" role="status" aria-label="Loading">
+      <div className="skeleton h-48" />
+      <div className="skeleton h-48" />
+      <div className="skeleton h-48" />
+    </div>
+  );
+}
+
+// Screens for someone who is not signed in.
+function Visitor({ onLogin }: { onLogin: (user: User) => void }) {
+  const login = <Login onLogin={onLogin} />;
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={login} />
+      <Route path="/signup" element={login} />
+      {appPaths.map((path) => (
+        <Route key={path} path={path} element={<Navigate to="/login" replace />} />
+      ))}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
+
+const appPaths = ["/menu", "/staff", "/orders", "/settings", "/kitchen"];
 
 // Which screens each role gets. The server enforces the same rules.
 const pages = {
@@ -76,10 +109,11 @@ function Workspace({ user }: { user: User }) {
 
   return (
     <div className="mx-auto max-w-6xl p-4">
-      <header className="mb-4 flex flex-wrap items-center gap-3 border-b border-stone-300 pb-3">
+      <header className="card sticky top-3 z-40 mb-6 flex flex-wrap items-center gap-3 bg-white/80 py-3 backdrop-blur-md">
         {user.role === "MANAGER" && restaurants && restaurants.length > 1 ? (
           <select
-            className="input w-auto font-semibold"
+            className="input title-3 w-auto"
+            aria-label="Restaurant"
             value={current?.id}
             onChange={(e) => setSelected(Number(e.target.value))}
           >
@@ -89,10 +123,12 @@ function Workspace({ user }: { user: User }) {
               </option>
             ))}
           </select>
+        ) : current ? (
+          <strong className="title-2">{current.name}</strong>
         ) : (
-          <strong className="text-lg">{current?.name ?? "Restaurant Management"}</strong>
+          <Logo />
         )}
-        <nav className="flex gap-1">
+        <nav className="flex flex-wrap gap-2">
           {current &&
             links.map(([path, label]) => (
               <NavLink
@@ -104,7 +140,7 @@ function Workspace({ user }: { user: User }) {
               </NavLink>
             ))}
         </nav>
-        <span className="ml-auto text-sm text-stone-600">
+        <span className="caption-2 ml-auto text-stone-600">
           {user.name} · {user.role.toLowerCase()}
         </span>
         {user.role === "MANAGER" && current && (
@@ -118,12 +154,12 @@ function Workspace({ user }: { user: User }) {
       </header>
 
       {!restaurants ? (
-        <p>Loading…</p>
+        <Loading />
       ) : !current ? (
         user.role === "MANAGER" ? (
           <RestaurantForm onSaved={saved} />
         ) : (
-          <p>You aren't assigned to a restaurant.</p>
+          <p>You aren’t assigned to a restaurant.</p>
         )
       ) : adding ? (
         <RestaurantForm onSaved={saved} />
@@ -141,7 +177,10 @@ function Workspace({ user }: { user: User }) {
             <Route path="/orders" element={<Orders restaurantId={current.id} role={user.role} />} />
           )}
           {user.role === "CHEF" && <Route path="/kitchen" element={<Kitchen restaurantId={current.id} />} />}
-          <Route path="*" element={<Navigate to={`/${links[0][0]}`} replace />} />
+          {["/", "/login", "/signup", ...appPaths].map((path) => (
+            <Route key={path} path={path} element={<Navigate to={`/${links[0][0]}`} replace />} />
+          ))}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       )}
     </div>

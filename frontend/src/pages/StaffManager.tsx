@@ -21,7 +21,7 @@ export function StaffManager({ restaurantId }: { restaurantId: number }) {
   return (
     <div className="grid items-start gap-4 md:grid-cols-[20rem_1fr]">
       <form onSubmit={add} className="card flex flex-col gap-2">
-        <h2 className="font-semibold">Add staff</h2>
+        <h2 className="title-2">Add staff</h2>
         <input className="input" name="name" placeholder="Name" required />
         <input className="input" name="email" type="email" placeholder="Email" required />
         <input
@@ -42,15 +42,15 @@ export function StaffManager({ restaurantId }: { restaurantId: number }) {
         </button>
       </form>
 
-      <div className="card">
+      <div className="card flex flex-col gap-2">
         {staff && !staff.length && <p className="text-stone-500">No staff yet.</p>}
         {staff?.map((member) => (
-          <div key={member.id} className="flex items-center gap-2 border-b border-stone-100 py-2">
+          <div key={member.id} className="row flex flex-wrap items-center gap-2">
             <div className="flex-1">
-              <p className="font-medium">
-                {member.name} <span className="text-xs text-stone-500">{member.role.toLowerCase()}</span>
+              <p className="title-3">
+                {member.name} <span className="caption-4 text-stone-500">{member.role.toLowerCase()}</span>
               </p>
-              <p className="text-sm text-stone-500">{member.email}</p>
+              <p className="body-6 text-stone-500">{member.email}</p>
             </div>
             <button
               className="btn-light"
