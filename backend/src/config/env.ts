@@ -15,6 +15,10 @@ const schema = z.object({
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().default("billing@restaurant.local"),
   NODE_ENV: z.string().default("development"),
+  // Run the background jobs inside the API process (for single-service hosting).
+  RUN_WORKER: z.stringbool().default(false),
+  // Number of reverse proxies in front of the app, so rate limits see real client IPs.
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 });
 
 export const env = schema.parse(process.env);

@@ -82,6 +82,19 @@ Each browser tab keeps its own login, so you can open all three side by side.
 > **Upgrading from the earlier version of this repo?** The tables changed.
 > Run `docker compose down -v` first. This **deletes your local database**.
 
+## Deploy (Render, free tier)
+
+`render.yaml` describes the whole setup.
+
+1. Sign in at https://dashboard.render.com with GitHub.
+2. **New → Blueprint**, pick this repository and the `feature/complete-app` branch.
+3. Fill in the four email values (or leave placeholders: PDF download works, email will fail).
+4. **Apply**, wait for the build, then open the service's `onrender.com` URL.
+5. Create a manager account, a restaurant, then waiter and chef logins.
+
+Free-tier limits: the app sleeps after 15 idle minutes, the database expires after 30 days,
+and Redis is not saved across restarts. Demo accounts are never seeded in production.
+
 ## Tests
 
 With Docker running:
@@ -95,4 +108,4 @@ Tests use a separate `restaurant_test` database and Redis database 15, and wipe 
 
 ## Not built yet
 
-Online payments, table management, reports, password reset, and deployment setup.
+Online payments, table management, reports, and password reset.
