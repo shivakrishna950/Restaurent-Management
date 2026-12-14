@@ -1,3 +1,4 @@
+import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState, type FormEvent } from "react";
 import { api, download, rupees } from "../lib/api";
 import { useAction } from "../lib/hooks";
@@ -48,7 +49,7 @@ export function OrderCard({
             disabled={busy || item.quantity <= 1}
             onClick={() => call(`/items/${item.id}`, "PATCH", { quantity: item.quantity - 1 })}
           >
-            −
+            <MinusIcon aria-hidden />
           </button>
           <button
             className="btn-light"
@@ -56,7 +57,7 @@ export function OrderCard({
             disabled={busy || item.quantity >= 100}
             onClick={() => call(`/items/${item.id}`, "PATCH", { quantity: item.quantity + 1 })}
           >
-            +
+            <PlusIcon aria-hidden />
           </button>
           <button
             className="btn-light"
@@ -88,19 +89,19 @@ export function OrderCard({
   return (
     <article className="card flex flex-col gap-2">
       <header className="flex items-baseline justify-between gap-2">
-        <h3 className="font-semibold">Table {order.tableNumber}</h3>
-        <span className="text-xs text-stone-500">
+        <h3 className="title-2">Table {order.tableNumber}</h3>
+        <span className="caption-4 text-stone-500">
           #{order.id} · {order.waiter.name} ·{" "}
           {new Date(order.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
         </span>
       </header>
 
-      <ul>
+      <ul className="flex flex-col gap-2">
         {order.items.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-center gap-1.5 border-b border-stone-100 py-1.5">
+          <li key={item.id} className="row flex flex-wrap items-center gap-2">
             <span className={`flex-1 ${item.status === "CANCELLED" ? "text-stone-400 line-through" : ""}`}>
               {item.quantity} × {item.name}
-              {item.note && <span className="block text-xs text-stone-500">{item.note}</span>}
+              {item.note && <span className="caption-4 block text-stone-500">{item.note}</span>}
             </span>
             <StatusBadge status={item.status} />
             {waiter && open && itemActions(item)}
@@ -108,7 +109,7 @@ export function OrderCard({
         ))}
       </ul>
 
-      <p className="text-sm">
+      <p className="body-6">
         {order.invoice ? (
           <>
             Total with GST: <b>{rupees(order.invoice.total)}</b>
@@ -176,7 +177,7 @@ export function OrderCard({
       )}
 
       {order.invoice && (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 body-6">
           <span>Email to {order.invoice.customerEmail}</span>
           <StatusBadge status={order.invoice.emailStatus} />
           <button

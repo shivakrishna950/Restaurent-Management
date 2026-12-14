@@ -35,7 +35,7 @@ export function RestaurantForm({
 
   return (
     <form onSubmit={submit} className="card flex max-w-md flex-col gap-2">
-      <h2 className="font-semibold">{restaurant ? "Restaurant settings" : "Create your restaurant"}</h2>
+      <h2 className="title-2">{restaurant ? "Restaurant settings" : "Create your restaurant"}</h2>
       <input
         className="input"
         name="name"
@@ -50,7 +50,7 @@ export function RestaurantForm({
         defaultValue={restaurant?.address}
         required
       />
-      <label className="text-sm">
+      <label className="title-4">
         GST %
         <input
           className="input"

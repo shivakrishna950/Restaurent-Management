@@ -19,7 +19,7 @@ export function Toaster() {
   return (
     <div role="status" className="fixed right-4 bottom-4 z-50 flex max-w-xs flex-col gap-2">
       {toasts.map((t) => (
-        <div key={t.id} className="rounded-lg bg-stone-900 px-4 py-3 text-sm text-white shadow-lg">
+        <div key={t.id} className="body-6 rounded-lg bg-stone-900 px-4 py-3 text-white shadow-lg">
           {t.message}
         </div>
       ))}

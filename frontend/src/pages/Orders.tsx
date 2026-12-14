@@ -37,7 +37,7 @@ export function Orders({ restaurantId, role }: { restaurantId: number; role: Rol
 
   return (
     <>
-      {!online && <p className="mb-3 text-sm text-red-700">Reconnecting to live updates…</p>}
+      {!online && <p className="body-6 mb-3 text-red-700">Reconnecting to live updates…</p>}
       <div className="mb-4 flex flex-wrap gap-2">
         {(["OPEN", "BILLED", "CANCELLED"] as const).map((s) => (
           <button key={s} className={status === s ? "btn" : "btn-light"} onClick={() => setStatus(s)}>
@@ -80,6 +80,7 @@ export function Orders({ restaurantId, role }: { restaurantId: number; role: Rol
         </div>
       )}
 
+      {!orders.data && <div className="skeleton h-48" role="status" aria-label="Loading orders" />}
       <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         {orders.data?.map((order) => (
           <OrderCard
