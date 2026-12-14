@@ -84,16 +84,19 @@ Each browser tab keeps its own login, so you can open all three side by side.
 
 ## Deploy (Render, free tier)
 
-`render.yaml` describes the whole setup.
+`render.yaml` creates the web service and Redis. Postgres comes from [Neon](https://neon.com).
 
-1. Sign in at https://dashboard.render.com with GitHub.
-2. **New → Blueprint**, pick this repository and the `feature/complete-app` branch.
-3. Fill in the four email values (or leave placeholders: PDF download works, email will fail).
-4. **Apply**, wait for the build, then open the service's `onrender.com` URL.
-5. Create a manager account, a restaurant, then waiter and chef logins.
+1. Create a Neon project (Singapore region). Under **Connect**, turn **Connection pooling** off
+   and copy the connection string.
+2. Sign in at https://dashboard.render.com with GitHub.
+3. **New → Blueprint**, pick this repository and the `main` branch.
+4. Set `DATABASE_URL` to the Neon string, and fill in the email values
+   (placeholders are fine: PDF download works, email will fail).
+5. **Apply**, wait for the build, then open the service's `onrender.com` URL.
+6. Create a manager account, a restaurant, then waiter and chef logins.
 
-Free-tier limits: the app sleeps after 15 idle minutes, the database expires after 30 days,
-and Redis is not saved across restarts. Demo accounts are never seeded in production.
+Free-tier limits: the app sleeps after 15 idle minutes and Redis is not saved across restarts.
+Demo accounts are never seeded in production.
 
 ## Tests
 
