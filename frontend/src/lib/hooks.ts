@@ -24,13 +24,20 @@ export function useData<T>(path: string) {
   return { data, reload };
 }
 
-type Handlers = Record<string, (payload: any) => void>;
+// What the server sends with each event that screens react to.
+type LiveEvents = {
+  "kitchen:new-items": { orderId: number; tableNumber: number };
+  "kitchen:item-ready": { orderId: number; tableNumber: number; name: string };
+};
+type Handlers = { [E in keyof LiveEvents]?: (payload: LiveEvents[E]) => void };
 
 // Subscribes to a restaurant's live events. `refresh` also runs after every
 // (re)connect, to pick up anything missed while the connection was down.
 export function useLive(restaurantId: number, refresh: () => void, handlers: Handlers = {}) {
   const ref = useRef({ refresh, handlers });
-  ref.current = { refresh, handlers };
+  useEffect(() => {
+    ref.current = { refresh, handlers };
+  });
   const [online, setOnline] = useState(false);
 
   useEffect(() => {
@@ -44,7 +51,8 @@ export function useLive(restaurantId: number, refresh: () => void, handlers: Han
     socket.on("disconnect", () => setOnline(false));
     socket.onAny((event: string, payload: unknown) => {
       if (event === "order:changed" || event === "menu:changed") ref.current.refresh();
-      ref.current.handlers[event]?.(payload);
+      const handler = ref.current.handlers[event as keyof LiveEvents] as ((p: unknown) => void) | undefined;
+      handler?.(payload);
     });
     return () => {
       socket.close();

@@ -5,7 +5,10 @@ import { useAction } from "../lib/hooks";
 import type { Restaurant } from "../lib/types";
 
 // Creates a restaurant, or edits the one passed in.
-export function RestaurantForm({ restaurant, onSaved }: {
+export function RestaurantForm({
+  restaurant,
+  onSaved,
+}: {
   restaurant?: Restaurant;
   onSaved: (saved: Restaurant) => void;
 }) {
@@ -33,13 +36,36 @@ export function RestaurantForm({ restaurant, onSaved }: {
   return (
     <form onSubmit={submit} className="card flex max-w-md flex-col gap-2">
       <h2 className="font-semibold">{restaurant ? "Restaurant settings" : "Create your restaurant"}</h2>
-      <input className="input" name="name" placeholder="Restaurant name" defaultValue={restaurant?.name} required />
-      <input className="input" name="address" placeholder="Address" defaultValue={restaurant?.address} required />
+      <input
+        className="input"
+        name="name"
+        placeholder="Restaurant name"
+        defaultValue={restaurant?.name}
+        required
+      />
+      <input
+        className="input"
+        name="address"
+        placeholder="Address"
+        defaultValue={restaurant?.address}
+        required
+      />
       <label className="text-sm">
         GST %
-        <input className="input" name="taxRatePercent" type="number" min={0} max={100} step="0.01" defaultValue={restaurant ? Number(restaurant.taxRatePercent) : 5} required />
+        <input
+          className="input"
+          name="taxRatePercent"
+          type="number"
+          min={0}
+          max={100}
+          step="0.01"
+          defaultValue={restaurant ? Number(restaurant.taxRatePercent) : 5}
+          required
+        />
       </label>
-      <button className="btn" disabled={busy}>Save</button>
+      <button className="btn" disabled={busy}>
+        Save
+      </button>
     </form>
   );
 }

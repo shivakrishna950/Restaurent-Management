@@ -1,7 +1,7 @@
 import { Worker } from "bullmq";
 import { prisma } from "../lib/prisma.js";
 import { queueConnection } from "../lib/redis.js";
-import { SEND_INVOICE } from "../modules/billing/billing.routes.js";
+import { SEND_INVOICE } from "./events.js";
 import { sendInvoiceEmail } from "./invoice.job.js";
 import { QUEUE_NAME } from "./queue.js";
 

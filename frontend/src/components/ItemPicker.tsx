@@ -5,7 +5,12 @@ import type { Menu } from "../lib/types";
 export type CartLine = { menuItemId: number; quantity: number; note?: string };
 
 // The menu with +/− buttons. Used for new orders and for adding to an order.
-export function ItemPicker({ menu, label, busy, onSubmit }: {
+export function ItemPicker({
+  menu,
+  label,
+  busy,
+  onSubmit,
+}: {
   menu: Menu;
   label: string;
   busy: boolean;
@@ -23,7 +28,10 @@ export function ItemPicker({ menu, label, busy, onSubmit }: {
   const lines = menu.items
     .filter((i) => i.available && cart[i.id]?.quantity)
     .map((i) => ({ menuItemId: i.id, quantity: cart[i.id]!.quantity, note: cart[i.id]!.note || undefined }));
-  const total = lines.reduce((sum, l) => sum + l.quantity * Number(menu.items.find((i) => i.id === l.menuItemId)!.price), 0);
+  const total = lines.reduce(
+    (sum, l) => sum + l.quantity * Number(menu.items.find((i) => i.id === l.menuItemId)!.price),
+    0,
+  );
 
   const groups = [...menu.categories, { id: null, name: "Other" }]
     .map((c) => ({ ...c, items: menu.items.filter((i) => i.categoryId === c.id) }))
@@ -37,11 +45,27 @@ export function ItemPicker({ menu, label, busy, onSubmit }: {
           {group.items.map((item) => (
             <div key={item.id} className="border-b border-stone-100 py-1.5">
               <div className="flex items-center gap-2">
-                <span className={`flex-1 ${item.available ? "" : "text-stone-400 line-through"}`}>{item.name}</span>
+                <span className={`flex-1 ${item.available ? "" : "text-stone-400 line-through"}`}>
+                  {item.name}
+                </span>
                 <span className="text-sm">{rupees(item.price)}</span>
-                <button className="btn-light" aria-label={`Remove ${item.name}`} disabled={!cart[item.id]?.quantity} onClick={() => change(item.id, -1)}>−</button>
+                <button
+                  className="btn-light"
+                  aria-label={`Remove ${item.name}`}
+                  disabled={!cart[item.id]?.quantity}
+                  onClick={() => change(item.id, -1)}
+                >
+                  −
+                </button>
                 <span className="w-6 text-center text-sm">{cart[item.id]?.quantity ?? 0}</span>
-                <button className="btn-light" aria-label={`Add ${item.name}`} disabled={!item.available} onClick={() => change(item.id, 1)}>+</button>
+                <button
+                  className="btn-light"
+                  aria-label={`Add ${item.name}`}
+                  disabled={!item.available}
+                  onClick={() => change(item.id, 1)}
+                >
+                  +
+                </button>
               </div>
               {!!cart[item.id]?.quantity && (
                 <input
@@ -49,16 +73,25 @@ export function ItemPicker({ menu, label, busy, onSubmit }: {
                   placeholder="Note for the chef (optional)"
                   maxLength={200}
                   value={cart[item.id]!.note}
-                  onChange={(e) => setCart({ ...cart, [item.id]: { ...cart[item.id]!, note: e.target.value } })}
+                  onChange={(e) =>
+                    setCart({ ...cart, [item.id]: { ...cart[item.id]!, note: e.target.value } })
+                  }
                 />
               )}
             </div>
           ))}
         </div>
       ))}
-      {!menu.items.length && <p className="text-sm text-stone-500">The manager hasn't added any menu items yet.</p>}
-      <button className="btn" disabled={busy || !lines.length} onClick={async () => (await onSubmit(lines)) && setCart({})}>
-        {label}{lines.length > 0 && ` · ${rupees(total)}`}
+      {!menu.items.length && (
+        <p className="text-sm text-stone-500">The manager hasn't added any menu items yet.</p>
+      )}
+      <button
+        className="btn"
+        disabled={busy || !lines.length}
+        onClick={async () => (await onSubmit(lines)) && setCart({})}
+      >
+        {label}
+        {lines.length > 0 && ` · ${rupees(total)}`}
       </button>
     </div>
   );

@@ -2,14 +2,13 @@ import type { ItemStatus, Role } from "../../generated/prisma/client.js";
 import { badRequest, conflict, forbidden, notFound } from "../../lib/errors.js";
 import { prisma, type Tx } from "../../lib/prisma.js";
 import { emitToRestaurant } from "../../realtime/io.js";
+import type { NewItem } from "./order.schema.js";
 
 export const orderInclude = {
   items: { orderBy: { id: "asc" } },
   waiter: { select: { id: true, name: true } },
   invoice: true,
 } as const;
-
-export type NewItem = { menuItemId: number; quantity: number; note?: string | undefined };
 
 export const listOrders = (restaurantId: number, status: "OPEN" | "BILLED" | "CANCELLED") =>
   prisma.order.findMany({
@@ -45,7 +44,12 @@ async function buildItems(tx: Tx, restaurantId: number, items: NewItem[]) {
   });
 }
 
-export async function createOrder(restaurantId: number, waiterId: number, tableNumber: number, items: NewItem[]) {
+export async function createOrder(
+  restaurantId: number,
+  waiterId: number,
+  tableNumber: number,
+  items: NewItem[],
+) {
   const order = await prisma.$transaction(async (tx) => {
     const created = await tx.order.create({
       data: {
@@ -140,12 +144,15 @@ export async function setItemStatus(
   role: Role,
 ) {
   const rule = transitions[status];
-  if (role !== rule.by) throw forbidden(`Only a ${rule.by.toLowerCase()} can mark items ${status.toLowerCase()}`);
+  if (role !== rule.by)
+    throw forbidden(`Only a ${rule.by.toLowerCase()} can mark items ${status.toLowerCase()}`);
 
   const { order, output: name } = await changeOrder(restaurantId, orderId, async (tx, current) => {
     const item = findItem(current.items, itemId);
     if (item.status !== rule.from) {
-      throw conflict(`${item.name} is ${item.status.toLowerCase()}, so it can't be marked ${status.toLowerCase()}`);
+      throw conflict(
+        `${item.name} is ${item.status.toLowerCase()}, so it can't be marked ${status.toLowerCase()}`,
+      );
     }
     await tx.orderItem.update({ where: { id: itemId }, data: { status } });
     return item.name;

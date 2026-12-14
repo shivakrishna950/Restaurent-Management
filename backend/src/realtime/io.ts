@@ -2,7 +2,8 @@ import type { Server as HttpServer } from "node:http";
 import { Server } from "socket.io";
 import { z } from "zod";
 import { env } from "../config/env.js";
-import { canAccessRestaurant, userFromToken, type AuthUser } from "../middleware/auth.js";
+import { userFromToken, type AuthUser } from "../modules/auth/auth.service.js";
+import { canAccessRestaurant } from "../modules/restaurants/restaurant.service.js";
 
 let io: Server | null = null;
 const room = (restaurantId: number) => `restaurant:${restaurantId}`;

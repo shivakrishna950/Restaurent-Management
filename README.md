@@ -1,5 +1,7 @@
 # Restaurant Management System
 
+![CI](https://github.com/shivakrishna950/Restaurent-Management/actions/workflows/ci.yml/badge.svg)
+
 A real-time restaurant operations platform **being developed** to cover the order lifecycle:
 ordering, kitchen preparation, serving, billing and emailed PDF invoices.
 
@@ -25,7 +27,7 @@ backend/
     config/          environment variables
     lib/             database, Redis, errors, money
     middleware/      login, roles, error handling
-    modules/         auth, restaurants, staff, menu, orders, billing
+    modules/         auth, restaurants, staff, menu, orders, billing (layers below)
     realtime/        Socket.IO
     jobs/            outbox, queue, invoice email
     server.ts        API process
@@ -38,6 +40,25 @@ frontend/
     lib/             API client, live-update hooks
 docs/HOW_IT_WORKS.md
 ```
+
+## Code layers
+
+Each feature in `backend/src/modules/` is split by responsibility:
+
+| File | Only does |
+| --- | --- |
+| `*.routes.ts` | URLs and which roles may call them |
+| `*.controller.ts` | Read the request, validate it, send the response |
+| `*.service.ts` | Business rules and database work |
+| `*.schema.ts` | Zod input rules and their types |
+
+This applies the single responsibility principle. Services use Prisma directly: there is no
+separate repository layer or dependency injection.
+
+## CI/CD
+
+GitHub Actions (`.github/workflows/ci.yml`) checks formatting, lint, types, tests,
+schema/migration match and the builds on every push. Render deploys `main` only after they pass.
 
 ## Run it locally
 

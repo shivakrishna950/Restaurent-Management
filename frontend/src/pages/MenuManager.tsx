@@ -49,15 +49,47 @@ export function MenuManager({ restaurantId }: { restaurantId: number }) {
         {/* key resets the fields when switching which item is edited */}
         <form key={editing?.id ?? "new"} onSubmit={saveItem} className="card flex flex-col gap-2">
           <h2 className="font-semibold">{editing ? `Edit ${editing.name}` : "Add a menu item"}</h2>
-          <input className="input" name="name" placeholder="Name" defaultValue={editing?.name} required maxLength={100} />
-          <input className="input" name="price" type="number" step="0.01" min="0.01" placeholder="Price (₹)" defaultValue={editing?.price} required />
+          <input
+            className="input"
+            name="name"
+            placeholder="Name"
+            defaultValue={editing?.name}
+            required
+            maxLength={100}
+          />
+          <input
+            className="input"
+            name="price"
+            type="number"
+            step="0.01"
+            min="0.01"
+            placeholder="Price (₹)"
+            defaultValue={editing?.price}
+            required
+          />
           <select className="input" name="categoryId" defaultValue={editing?.categoryId ?? ""}>
             <option value="">No category</option>
-            {menu.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {menu.categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
-          <input className="input" name="description" placeholder="Description (optional)" defaultValue={editing?.description ?? ""} maxLength={500} />
-          <button className="btn" disabled={busy}>{editing ? "Save changes" : "Add item"}</button>
-          {editing && <button type="button" className="btn-light" onClick={() => setEditing(null)}>Stop editing</button>}
+          <input
+            className="input"
+            name="description"
+            placeholder="Description (optional)"
+            defaultValue={editing?.description ?? ""}
+            maxLength={500}
+          />
+          <button className="btn" disabled={busy}>
+            {editing ? "Save changes" : "Add item"}
+          </button>
+          {editing && (
+            <button type="button" className="btn-light" onClick={() => setEditing(null)}>
+              Stop editing
+            </button>
+          )}
         </form>
 
         <div className="card flex flex-col gap-2">
@@ -65,12 +97,23 @@ export function MenuManager({ restaurantId }: { restaurantId: number }) {
           {menu.categories.map((c) => (
             <div key={c.id} className="flex items-center justify-between">
               <span>{c.name}</span>
-              <button className="btn-light" disabled={busy} onClick={() => confirm(`Delete category ${c.name}? Its items are kept.`) && change(`/categories/${c.id}`, "DELETE")}>Delete</button>
+              <button
+                className="btn-light"
+                disabled={busy}
+                onClick={() =>
+                  confirm(`Delete category ${c.name}? Its items are kept.`) &&
+                  change(`/categories/${c.id}`, "DELETE")
+                }
+              >
+                Delete
+              </button>
             </div>
           ))}
           <form onSubmit={addCategory} className="flex gap-2">
             <input className="input" name="name" placeholder="New category" required maxLength={50} />
-            <button className="btn" disabled={busy}>Add</button>
+            <button className="btn" disabled={busy}>
+              Add
+            </button>
           </form>
         </div>
       </div>
@@ -81,15 +124,33 @@ export function MenuManager({ restaurantId }: { restaurantId: number }) {
           <div key={item.id} className="flex flex-wrap items-center gap-2 border-b border-stone-100 py-2">
             <div className="flex-1">
               <p className="font-medium">{item.name}</p>
-              <p className="text-xs text-stone-500">{categoryName(item.categoryId)}{item.description && ` · ${item.description}`}</p>
+              <p className="text-xs text-stone-500">
+                {categoryName(item.categoryId)}
+                {item.description && ` · ${item.description}`}
+              </p>
             </div>
             <span>{rupees(item.price)}</span>
             <label className="flex items-center gap-1 text-sm">
-              <input type="checkbox" checked={item.available} disabled={busy} onChange={(e) => change(`/items/${item.id}`, "PATCH", { available: e.target.checked })} />
+              <input
+                type="checkbox"
+                checked={item.available}
+                disabled={busy}
+                onChange={(e) => change(`/items/${item.id}`, "PATCH", { available: e.target.checked })}
+              />
               Available
             </label>
-            <button className="btn-light" onClick={() => setEditing(item)}>Edit</button>
-            <button className="btn-light" disabled={busy} onClick={() => confirm(`Remove ${item.name} from the menu?`) && change(`/items/${item.id}`, "DELETE")}>Remove</button>
+            <button className="btn-light" onClick={() => setEditing(item)}>
+              Edit
+            </button>
+            <button
+              className="btn-light"
+              disabled={busy}
+              onClick={() =>
+                confirm(`Remove ${item.name} from the menu?`) && change(`/items/${item.id}`, "DELETE")
+              }
+            >
+              Remove
+            </button>
           </div>
         ))}
       </div>
