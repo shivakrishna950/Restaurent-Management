@@ -4,7 +4,7 @@ Each section gives the idea first, then where to read the code. Paths are under 
 
 ## 1. A request
 
-`route → checks → database → response`
+`route → checks → controller → service → database`
 
 Checks run in order: **who are you** (`authenticate`), **may you touch this restaurant**
 (`restaurantAccess`), **is your role allowed** (`requireRole`), **is the input valid** (Zod).

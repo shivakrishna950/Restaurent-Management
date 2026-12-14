@@ -7,6 +7,7 @@ services:
     plan: free
     region: singapore
     branch: main
+    autoDeployTrigger: checksPass # deploy only when CI is green
     buildCommand: >-
       cd frontend && npm ci --include=dev && npm run build &&
       cd ../backend && npm ci --include=dev && npm run build

@@ -13,7 +13,10 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "test": "vitest run",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "lint": "eslint .",
+    "format": "prettier --write src tests prisma/seed.ts \"*.ts\"",
+    "format:check": "prettier --check src tests prisma/seed.ts \"*.ts\""
   },
   "license": "ISC",
   "type": "module",
@@ -36,6 +39,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
@@ -45,12 +49,15 @@
     "@types/pdfkit": "^0.17.7",
     "@types/smtp-server": "^3.5.13",
     "@types/supertest": "^7.2.1",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
     "prisma": "^7.10.1",
     "smtp-server": "^3.21.12",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
   "private": true

@@ -5,7 +5,13 @@ import type { Menu, Order, OrderItem, Role } from "../lib/types";
 import { ItemPicker } from "./ItemPicker";
 import { StatusBadge } from "./StatusBadge";
 
-export function OrderCard({ order, base, role, menu, reload }: {
+export function OrderCard({
+  order,
+  base,
+  role,
+  menu,
+  reload,
+}: {
   order: Order;
   base: string;
   role: Role;
@@ -36,13 +42,39 @@ export function OrderCard({ order, base, role, menu, reload }: {
     <>
       {item.status === "PENDING" && (
         <>
-          <button className="btn-light" aria-label={`Less ${item.name}`} disabled={busy || item.quantity <= 1} onClick={() => call(`/items/${item.id}`, "PATCH", { quantity: item.quantity - 1 })}>−</button>
-          <button className="btn-light" aria-label={`More ${item.name}`} disabled={busy || item.quantity >= 100} onClick={() => call(`/items/${item.id}`, "PATCH", { quantity: item.quantity + 1 })}>+</button>
-          <button className="btn-light" disabled={busy} onClick={() => call(`/items/${item.id}/status`, "PATCH", { status: "CANCELLED" })}>Cancel</button>
+          <button
+            className="btn-light"
+            aria-label={`Less ${item.name}`}
+            disabled={busy || item.quantity <= 1}
+            onClick={() => call(`/items/${item.id}`, "PATCH", { quantity: item.quantity - 1 })}
+          >
+            −
+          </button>
+          <button
+            className="btn-light"
+            aria-label={`More ${item.name}`}
+            disabled={busy || item.quantity >= 100}
+            onClick={() => call(`/items/${item.id}`, "PATCH", { quantity: item.quantity + 1 })}
+          >
+            +
+          </button>
+          <button
+            className="btn-light"
+            disabled={busy}
+            onClick={() => call(`/items/${item.id}/status`, "PATCH", { status: "CANCELLED" })}
+          >
+            Cancel
+          </button>
         </>
       )}
       {item.status === "READY" && (
-        <button className="btn" disabled={busy} onClick={() => call(`/items/${item.id}/status`, "PATCH", { status: "SERVED" })}>Serve</button>
+        <button
+          className="btn"
+          disabled={busy}
+          onClick={() => call(`/items/${item.id}/status`, "PATCH", { status: "SERVED" })}
+        >
+          Serve
+        </button>
       )}
     </>
   );
@@ -58,7 +90,8 @@ export function OrderCard({ order, base, role, menu, reload }: {
       <header className="flex items-baseline justify-between gap-2">
         <h3 className="font-semibold">Table {order.tableNumber}</h3>
         <span className="text-xs text-stone-500">
-          #{order.id} · {order.waiter.name} · {new Date(order.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
+          #{order.id} · {order.waiter.name} ·{" "}
+          {new Date(order.createdAt).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}
         </span>
       </header>
 
@@ -76,32 +109,69 @@ export function OrderCard({ order, base, role, menu, reload }: {
       </ul>
 
       <p className="text-sm">
-        {order.invoice ? <>Total with GST: <b>{rupees(order.invoice.total)}</b></> : <>Subtotal: <b>{rupees(subtotal)}</b></>}
+        {order.invoice ? (
+          <>
+            Total with GST: <b>{rupees(order.invoice.total)}</b>
+          </>
+        ) : (
+          <>
+            Subtotal: <b>{rupees(subtotal)}</b>
+          </>
+        )}
       </p>
 
       {waiter && open && (
         <div className="flex flex-wrap gap-2">
-          <button className="btn-light" onClick={() => setPanel(panel === "add" ? null : "add")}>Add items</button>
-          <button className="btn" disabled={!canBill} title={canBill ? "" : "Serve every item first"} onClick={() => setPanel(panel === "bill" ? null : "bill")}>Bill</button>
+          <button className="btn-light" onClick={() => setPanel(panel === "add" ? null : "add")}>
+            Add items
+          </button>
+          <button
+            className="btn"
+            disabled={!canBill}
+            title={canBill ? "" : "Serve every item first"}
+            onClick={() => setPanel(panel === "bill" ? null : "bill")}
+          >
+            Bill
+          </button>
           {canCancel && (
-            <button className="btn-light" disabled={busy} onClick={() => confirm(`Cancel the order for table ${order.tableNumber}?`) && call("/cancel", "POST")}>Cancel order</button>
+            <button
+              className="btn-light"
+              disabled={busy}
+              onClick={() =>
+                confirm(`Cancel the order for table ${order.tableNumber}?`) && call("/cancel", "POST")
+              }
+            >
+              Cancel order
+            </button>
           )}
         </div>
       )}
 
       {open && panel === "add" && menu && (
-        <ItemPicker menu={menu} label="Send to kitchen" busy={busy} onSubmit={async (items) => {
-          const ok = await call("/items", "POST", { items });
-          if (ok) setPanel(null);
-          return ok;
-        }} />
+        <ItemPicker
+          menu={menu}
+          label="Send to kitchen"
+          busy={busy}
+          onSubmit={async (items) => {
+            const ok = await call("/items", "POST", { items });
+            if (ok) setPanel(null);
+            return ok;
+          }}
+        />
       )}
 
       {open && panel === "bill" && canBill && (
         <form onSubmit={bill} className="flex flex-col gap-2">
-          <input className="input" name="customerName" placeholder="Customer name (optional)" maxLength={100} />
+          <input
+            className="input"
+            name="customerName"
+            placeholder="Customer name (optional)"
+            maxLength={100}
+          />
           <input className="input" name="customerEmail" type="email" placeholder="Customer email" required />
-          <button className="btn" disabled={busy}>Finalize and email invoice</button>
+          <button className="btn" disabled={busy}>
+            Finalize and email invoice
+          </button>
         </form>
       )}
 
@@ -109,9 +179,17 @@ export function OrderCard({ order, base, role, menu, reload }: {
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>Email to {order.invoice.customerEmail}</span>
           <StatusBadge status={order.invoice.emailStatus} />
-          <button className="btn-light" disabled={busy} onClick={() => run(() => download(`${url}/invoice.pdf`, `invoice-order-${order.id}.pdf`))}>Download PDF</button>
+          <button
+            className="btn-light"
+            disabled={busy}
+            onClick={() => run(() => download(`${url}/invoice.pdf`, `invoice-order-${order.id}.pdf`))}
+          >
+            Download PDF
+          </button>
           {order.invoice.emailStatus !== "PENDING" && (
-            <button className="btn-light" disabled={busy} onClick={() => call("/invoice/resend", "POST")}>Resend</button>
+            <button className="btn-light" disabled={busy} onClick={() => call("/invoice/resend", "POST")}>
+              Resend
+            </button>
           )}
         </div>
       )}

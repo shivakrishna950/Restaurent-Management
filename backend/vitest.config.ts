@@ -9,7 +9,8 @@ export default defineConfig({
     hookTimeout: 30_000,
     env: {
       NODE_ENV: "test",
-      DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5433/restaurant_test",
+      DATABASE_URL:
+        process.env.TEST_DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5433/restaurant_test",
       REDIS_URL: process.env.TEST_REDIS_URL ?? "redis://127.0.0.1:6379/15",
       JWT_SECRET: "test-secret-test-secret-test-secret-123",
       SMTP_HOST: "127.0.0.1",
